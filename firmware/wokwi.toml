@@ -1,0 +1,4 @@
+[wokwi]
+version = 1
+firmware = ".pio/build/lolin32_dht22_alwayson/wokwi-flash.bin"
+elf = ".pio/build/lolin32_dht22_alwayson/firmware.elf"

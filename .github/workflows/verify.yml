@@ -1,0 +1,72 @@
+name: Verify Climate firmware
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install platformio==6.1.19
+      - name: Native firmware regressions
+        run: pio test -d firmware -e native
+      - name: Compile all firmware targets (no private credentials)
+        run: >-
+          pio run -d firmware
+          -e lolin32_dht22_alwayson
+          -e lolin32_sht31_alwayson
+          -e lolin32_dht22_deepsleep
+          -e lolin32_sht31_deepsleep
+
+  release-firmware:
+    needs: firmware
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install platformio==6.1.19
+      - name: Build all firmware images
+        run: >-
+          pio run -d firmware
+          -e lolin32_dht22_alwayson
+          -e lolin32_sht31_alwayson
+          -e lolin32_dht22_deepsleep
+          -e lolin32_sht31_deepsleep
+      - name: Stage renamed binaries + checksums
+        run: |
+          mkdir -p dist
+          cp firmware/.pio/build/lolin32_dht22_alwayson/firmware.bin dist/climate-dht22-alwayson.bin
+          cp firmware/.pio/build/lolin32_sht31_alwayson/firmware.bin dist/climate-sht31-alwayson.bin
+          cp firmware/.pio/build/lolin32_dht22_deepsleep/firmware.bin dist/climate-dht22-deepsleep.bin
+          cp firmware/.pio/build/lolin32_sht31_deepsleep/firmware.bin dist/climate-sht31-deepsleep.bin
+          (cd dist && sha256sum *.bin > sha256sums.txt)
+          ls -la dist
+      - name: Attach binaries to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.ref_name }}" dist/*

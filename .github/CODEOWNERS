@@ -1,0 +1,10 @@
+# Code owners for review routing
+# Anyone listed here will be requested for review on PRs that touch matching paths.
+
+# Firmware (the whole product)
+firmware/ @mueligo
+
+# Root docs, CI, and repo health
+.github/ @mueligo
+*.md @mueligo
+LICENSE @mueligo

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "author": "Temperature Logger",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht",
+      "top": 20,
+      "left": 260,
+      "attrs": {
+        "temperature": "25",
+        "humidity": "50"
+      }
+    }
+  ],
+  "connections": [
+    ["esp:3V3", "dht:VCC", "red", []],
+    ["esp:GND.1", "dht:GND", "black", []],
+    ["esp:D15", "dht:SDA", "green", []],
+    ["esp:TX0", "$serialMonitor:RX", "", []],
+    ["esp:RX0", "$serialMonitor:TX", "", []]
+  ],
+  "dependencies": {}
+}

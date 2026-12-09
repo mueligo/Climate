@@ -1,0 +1,21 @@
+# ──────────────────────────────────────────────────────────────
+# Climate Firmware .gitignore
+# ──────────────────────────────────────────────────────────────
+# Secrets: NEVER commit real credentials
+platformio.secrets.ini
+src/config/telemetry_secrets.h
+telemetry_secrets.h
+
+# PlatformIO build artifacts
+.pio/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

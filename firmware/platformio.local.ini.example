@@ -1,0 +1,49 @@
+# ──────────────────────────────────────────────────────────────
+# LOCAL OVERRIDES — Copy to platformio.local.ini (gitignored)
+# Use this to customize board pins, sensor address, or thresholds
+# WITHOUT touching platformio.ini (which stays upstream-compatible).
+#
+# Usage:
+#   cp platformio.local.ini.example platformio.local.ini
+#   vim platformio.local.ini
+#   pio run -e lolin32_dht22_alwayson
+# ──────────────────────────────────────────────────────────────
+
+[env:lolin32_dht22_alwayson]
+board_build.flash_size = 4MB
+
+; Example: if you wired DHT22 to GPIO4 instead of GPIO15.
+; Keep the -I lines when overriding build_flags — they preserve the
+; folder-based source layout.
+; build_flags =
+;   -Isrc/app
+;   -Isrc/config
+;   -Isrc/platform
+;   -Isrc/sensors
+;   -Isrc/storage
+;   -Isrc/telemetry
+;   -DCLIMATE_DHT_PIN=4
+
+; Example: custom threshold and cadence.
+; build_flags =
+;   -Isrc/app
+;   -Isrc/config
+;   -Isrc/platform
+;   -Isrc/sensors
+;   -Isrc/storage
+;   -Isrc/telemetry
+;   -DCLIMATE_LOG_INTERVAL_MS=30000UL
+;   -DCLIMATE_LOW_TEMPERATURE_C=16.0F
+;   -DCLIMATE_HIGH_TEMPERATURE_C=32.0F
+
+; Example: if SHT31 ADDR pin is tied to GND (0x45)
+; [env:lolin32_sht31_alwayson]
+; build_flags =
+;   -Isrc/app
+;   -Isrc/config
+;   -Isrc/platform
+;   -Isrc/sensors
+;   -Isrc/storage
+;   -Isrc/telemetry
+;   -DCLIMATE_SENSOR_SHT31=1
+;   -DCLIMATE_SHT31_ADDRESS=0x45
